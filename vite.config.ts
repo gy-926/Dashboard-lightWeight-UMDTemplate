@@ -27,6 +27,20 @@ const registryFooter = `
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue(), cssInjectedByJs()],
+  //跨域配置
+  server: {
+    proxy: {
+      // API 代理配置；按需在此新增业务路径前缀。 target 可配置为后端服务地址，或使用 Vite 的 Mock 功能。
+      "/auth": {
+        target: "",
+        changeOrigin: true,
+      },
+      "/Restful": {
+        target: "",
+        changeOrigin: true,
+      }
+    },
+  },
   build: {
     // 输出目录
     outDir: resolve(__dirname, "./dist"),

@@ -146,6 +146,14 @@ const response = await kivii.request.send({
 - Events 只传必要数据，Slots 优先使用稳定的具名区域；
 - 宿主 Ref 指向 wrapper，可调用 `getManifest()` 和 `getComponentInstance()`。
 
+### 本地开发代理
+
+本项目在 `vite.config.ts` 的 `server.proxy` 中预留了 `/auth` 和 `/Restful` 前缀。为对应的 `target` 配置联调后端地址后，使用 `pnpm dev` 启动的本地页面会将这些前缀的请求转发到该服务，并使用 `changeOrigin: true` 适配目标域名。
+
+- 按需在 `server.proxy` 中新增或删除路径前缀；路径会原样转发，不在组件中硬编码域名；
+- 此代理只在 Vite 本地开发服务器中生效，不会写入 UMD 构建产物；
+- 正式环境仍通过宿主提供的 `@kivii.com/bridge` / `window.kivii` 发起请求，由宿主处理服务地址、鉴权和跨域策略。
+
 ## 5. UI 和样式限制
 
 ### 颜色
