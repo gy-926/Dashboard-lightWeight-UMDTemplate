@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { resolve } from "path";
 import cssInjectedByJs from "vite-plugin-css-injected-by-js";
@@ -25,60 +25,66 @@ const registryFooter = `
 `;
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [vue(), cssInjectedByJs()],
-  //跨域配置
-  server: {
-    proxy: {
-      // API 代理配置；按需在此新增业务路径前缀。 target 可配置为后端服务地址，或使用 Vite 的 Mock 功能。
-      "/auth": {
-        target: "",
-        changeOrigin: true,
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, __dirname);
+  const apiProxyTarget = env.VITE_API_PROXY_TARGET;
+
+  return {
+    plugins: [vue(), cssInjectedByJs()],
+    server: {
+      // 仅本地开发生效。未设置地址时不注册代理，避免请求被转发至空地址。
+      proxy: apiProxyTarget
+        ? {
+            "/auth": {
+              target: apiProxyTarget,
+              changeOrigin: true,
+            },
+            "/Restful": {
+              target: apiProxyTarget,
+              changeOrigin: true,
+            },
+          }
+        : undefined,
+    },
+    build: {
+      // 输出目录
+      outDir: resolve(__dirname, "./dist"),
+      // 单项目只交付一个 UMD，避免改名后残留旧产物
+      emptyOutDir: true,
+      lib: {
+        // 入口文件
+        entry: resolve(__dirname, "src/build.ts"),
+        name: projectConfig.libraryName,
+        // 文件名
+        fileName: () => projectConfig.fileName,
+        // 输出格式
+        formats: ["umd"],
       },
-      "/Restful": {
-        target: "",
-        changeOrigin: true,
-      }
-    },
-  },
-  build: {
-    // 输出目录
-    outDir: resolve(__dirname, "./dist"),
-    // 单项目只交付一个 UMD，避免改名后残留旧产物
-    emptyOutDir: true,
-    lib: {
-      // 入口文件
-      entry: resolve(__dirname, "src/build.ts"),
-      name: projectConfig.libraryName,
-      // 文件名
-      fileName: () => projectConfig.fileName,
-      // 输出格式
-      formats: ["umd"],
-    },
-    rollupOptions: {
-      // 确保外部化处理那些你不想打包进库的依赖
-      external: ["vue", "echarts", "@kivii.com/bridge"],
-      output: {
-        // 明确 UMD 暴露 named exports，避免 default + named 混用警告
-        exports: "named",
-        // 新协议：按 URL / 文件名注册；保留原 UMD 全局变量以兼容旧加载器
-        footer: registryFooter,
-        // 在 UMD 构建模式下为这些外部化的依赖提供一个全局变量
-        globals: {
-          vue: "Vue",
-          echarts: "echarts",
-          "@kivii.com/bridge": "kivii",
+      rollupOptions: {
+        // 确保外部化处理那些你不想打包进库的依赖
+        external: ["vue", "echarts", "@kivii.com/bridge"],
+        output: {
+          // 明确 UMD 暴露 named exports，避免 default + named 混用警告
+          exports: "named",
+          // 新协议：按 URL / 文件名注册；保留原 UMD 全局变量以兼容旧加载器
+          footer: registryFooter,
+          // 在 UMD 构建模式下为这些外部化的依赖提供一个全局变量
+          globals: {
+            vue: "Vue",
+            echarts: "echarts",
+            "@kivii.com/bridge": "kivii",
+          },
         },
       },
+      // 生成源码映射
+      sourcemap: false,
+      // 最小化输出
+      minify: "terser",
     },
-    // 生成源码映射
-    sourcemap: false,
-    // 最小化输出
-    minify: "terser",
-  },
-  resolve: {
-    alias: {
-      "@": resolve(__dirname, "src"),
+    resolve: {
+      alias: {
+        "@": resolve(__dirname, "src"),
+      },
     },
-  },
+  };
 });

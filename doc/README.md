@@ -110,7 +110,7 @@ defineExpose({ manifest })
 
 - 使用 Vue 3、TypeScript 和 `<script setup>`；
 - 为 Props、Emits、公开方法和业务数据定义类型；
-- 同时提供亮色和 `dark:` 样式；
+- 同时提供亮色和 `dark:` 样式；深色状态由宿主在 wrapper 的祖先节点添加 `.dark` 控制；
 - 提供 hover、focus-visible、disabled、loading、空数据和错误状态；
 - 业务组件通过 `defineExpose` 暴露 `manifest`；
 - 默认使用 Tailwind，仅在无法表达时使用 `<style scoped>`。
@@ -132,12 +132,24 @@ defineExpose({ manifest })
 ```ts
 import { kivii } from '@kivii.com/bridge'
 
-const response = await kivii.request.send({
-  url: '/api/orders',
+interface Order {
+  id: string
+  name: string
+}
+
+const response = await kivii.request.send<{ items: Order[] }>({
+  url: '/Restful/orders',
   method: 'GET',
 })
+
+if (!Array.isArray(response.items)) {
+  throw new Error('订单列表响应格式不正确')
+}
+
+const orders = response.items
 ```
 
+- 请求逻辑优先放在 `src/build/composables/`；组件负责 loading、空数据和错误状态；
 - 禁止使用 `fetch`、`axios`、硬编码服务地址或密钥；
 - 请求参数和业务数据必须有类型，并在边界校验响应结构；
 - 图表统一使用 ECharts，尺寸变化时 `resize()`，卸载时 `dispose()`；
@@ -148,11 +160,21 @@ const response = await kivii.request.send({
 
 ### 本地开发代理
 
-本项目在 `vite.config.ts` 的 `server.proxy` 中预留了 `/auth` 和 `/Restful` 前缀。为对应的 `target` 配置联调后端地址后，使用 `pnpm dev` 启动的本地页面会将这些前缀的请求转发到该服务，并使用 `changeOrigin: true` 适配目标域名。
+复制 `.env.development.example` 为 `.env.development`，统一设置联调地址：
 
-- 按需在 `server.proxy` 中新增或删除路径前缀；路径会原样转发，不在组件中硬编码域名；
-- 此代理只在 Vite 本地开发服务器中生效，不会写入 UMD 构建产物；
-- 正式环境仍通过宿主提供的 `@kivii.com/bridge` / `window.kivii` 发起请求，由宿主处理服务地址、鉴权和跨域策略。
+```dotenv
+VITE_API_PROXY_TARGET=https://datav.kivii.org
+```
+
+`pnpm dev` 会将 `/auth` 和 `/Restful` 转发至该地址；未配置时不注册代理。
+
+- 按需在 `server.proxy` 增加路径前缀；代理仅本地生效，正式环境由宿主 Bridge 处理。
+
+### 弹窗与提示
+
+- 禁止 `alert()`、`confirm()`、`prompt()`；普通反馈使用 Toast，确认操作使用组件内弹窗；
+- 弹窗须有取消、确认和关闭入口；危险操作确认时显示 loading、禁重复提交；
+- 支持 Esc、遮罩关闭（危险操作可禁用并说明），且必须渲染在 UMD wrapper 内。
 
 ## 5. UI 和样式限制
 
@@ -177,6 +199,8 @@ var(--color-primary-bg)
 | 主文字 | `text-slate-900` | `dark:text-slate-100` |
 | 次文字 | `text-slate-600` | `dark:text-slate-300` |
 | 边框 | `border-slate-200` | `dark:border-slate-700` |
+
+Tailwind 使用 `darkMode: 'class'`，`dark:` 样式来自 UMD 内已生成的 Tailwind CSS，而是否生效由宿主的 `.dark` 状态决定。组件不得修改 `document.documentElement` 或 `body`；如组件对外提供 `theme` Props，只能将状态应用在自身根节点。
 
 成功用 `emerald`、警告用 `amber`、错误用 `red`、信息用 `blue`，只用于对应状态。禁止自创无意义颜色、混用多套灰色、普通卡片使用高饱和渐变，或仅靠颜色表达状态。
 
