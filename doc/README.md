@@ -207,6 +207,7 @@ Tailwind 使用 `darkMode: 'class'`，`dark:` 样式来自 UMD 内已生成的 T
 ### 尺寸和视觉层级
 
 - 间距优先使用 `1`、`2`、`3`、`4`、`6`、`8`；
+- 页面最外层容器使用 `m-6`，保持 `24px` 外边距，并使用 `rounded-2xl`（`1rem`）圆角；
 - 卡片使用 `p-4` 或 `p-6`、`rounded-lg`、无阴影或 `shadow-sm`；
 - 按钮和输入框使用 `h-9`/`h-10`、`rounded-md`；
 - 页面标题最多 `text-2xl font-semibold`，区块标题用 `text-base`/`text-lg`；

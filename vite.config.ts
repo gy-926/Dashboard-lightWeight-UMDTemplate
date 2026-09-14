@@ -32,6 +32,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [vue(), cssInjectedByJs()],
     server: {
+      port: 5174,
+      strictPort: true,
       // 仅本地开发生效。未设置地址时不注册代理，避免请求被转发至空地址。
       proxy: apiProxyTarget
         ? {
