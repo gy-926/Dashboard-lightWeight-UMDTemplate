@@ -66,8 +66,8 @@
 
   <script>
     const { createApp, ref } = Vue;
-    // 故意与 UMD 实际暴露的 window.vueComponent3 不一致，用于负向加载测试
-    const ComponentLibrary = window.vueComponent;
+    // 与 project.config.js 中的 libraryName 保持一致
+    const ComponentLibrary = window.vueComponent3;
 
     const app = createApp({
       setup () {
@@ -113,7 +113,7 @@
         });
       }
     } else {
-      console.error('未找到 window.vueComponent，请确认 UMD 文件是否正确加载。');
+      console.error('未找到 window.vueComponent3，请确认 UMD 文件是否正确加载。');
     }
 
     app.mount('#app');
