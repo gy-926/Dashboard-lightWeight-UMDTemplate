@@ -18,9 +18,7 @@ Vue、ECharts 和 Kivii Bridge 由主项目提供，不打进 UMD。CSS 注入�
 project.config.js            项目身份、产物名和样式隔离名
 src/build.ts                 UMD 入口、组件注册和 manifest
 src/build/components/        对外交付的组件
-src/build/composables/       可复用业务逻辑
 src/build/types/             公共类型
-src/build/utils/             无状态工具函数
 src/dev/                     本地预览，不进入 UMD
 scripts/validate-umd.mjs     构建产物自动验证
 umd-test.html                独立加载测试页
@@ -32,6 +30,7 @@ umd-test.html                独立加载测试页
 
 ```bash
 pnpm install
+pnpm build
 pnpm dev
 ```
 
@@ -120,7 +119,7 @@ defineExpose({ manifest })
 1. 从 `src/build/components/index.ts` 导出原始组件；
 2. 在 `src/build.ts` 中通过 `withWrapper()` 包装并加入 `components`；
 3. 更新 `manifest.componentsMap` 和 `componentsDetailed`；
-4. 在 `src/dev` 中通过 `@/build` 的正式导出预览；
+4. 运行 `pnpm build`，再通过本地预览加载正式 UMD 产物；
 5. 为关键 Props、Events 和 manifest 扩展 `scripts/validate-umd.mjs`。
 
 禁止从 UMD 正式入口导出未包装的业务组件，也禁止在预览页直接引用裸 `.vue` 文件。
@@ -149,7 +148,7 @@ if (!Array.isArray(response.items)) {
 const orders = response.items
 ```
 
-- 请求逻辑优先放在 `src/build/composables/`；组件负责 loading、空数据和错误状态；
+- 有数据请求时再创建 `src/build/composables/` 放置请求逻辑；组件负责 loading、空数据和错误状态；
 - 禁止使用 `fetch`、`axios`、硬编码服务地址或密钥；
 - 请求参数和业务数据必须有类型，并在边界校验响应结构；
 - 图表统一使用 ECharts，尺寸变化时 `resize()`，卸载时 `dispose()`；

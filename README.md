@@ -8,12 +8,12 @@
 
 ```bash
 pnpm install
+pnpm build
 pnpm dev
 pnpm run type-check
-pnpm build
 ```
 
-`pnpm build` 会完成 UMD 构建、CSS 注入、旧产物清理和产物级验证。独立浏览器验证可打开 `umd-test.html`。
+`pnpm build` 会完成 UMD 构建、CSS 注入、旧产物清理和产物级验证。本地预览会加载 `dist` 中的正式 UMD；修改组件后需重新构建并刷新页面。独立浏览器验证可打开 `umd-test.html`。
 
 ## 新项目必改配置
 
@@ -44,8 +44,6 @@ export default {
 src/build.ts                 UMD 正式入口、组件注册与 manifest
 src/build/components/        对外交付的业务组件
 src/build/types/             公共类型
-src/build/composables/       公共组合式函数
-src/build/utils/             公共工具函数
 src/dev/                     本地开发预览
 scripts/validate-umd.mjs     最终产物集成验证
 project.config.js            单项目 UMD 身份配置
@@ -60,7 +58,7 @@ umd-test.html                独立 HTML 加载示例
 2. 从 `src/build/components/index.ts` 导出。
 3. 在 `src/build.ts` 中使用 `withWrapper()` 包装并加入 `components`。
 4. 在库级 `manifest.componentsMap` 和 `componentsDetailed` 中补充元数据。
-5. 在 `src/dev` 中引用 `@/build` 导出的正式组件，不要直接引用裸 `.vue` 文件。
+5. 运行 `pnpm build` 后在本地预览中检查正式 UMD 导出的组件，不要直接引用裸 `.vue` 文件。
 6. 扩展 `scripts/validate-umd.mjs`，覆盖新组件最关键的 Props 和 Events。
 
 组件必须使用 Vue 3、TypeScript 和 Tailwind，并同时适配亮色与暗色模式。
