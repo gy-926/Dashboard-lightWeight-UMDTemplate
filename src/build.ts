@@ -72,10 +72,10 @@ export const manifest = {
   description: projectConfig.description,
   components: Object.keys(components),
   componentsMap: {
-    UmdIntegrationTest: "Test module for verifying UMD loading, event forwarding, and theme switching.",
+    UmdIntegrationTest: "验证 UMD 加载、事件透传、主题切换与状态展示的示例组件。",
   },
   componentsDetailed: [
-    { name: "UmdIntegrationTest", zhName: "UMD 集成测试", icon: "fas fa-vial", description: "Test module for verifying UMD loading, event forwarding, and theme switching." },
+    { name: "UmdIntegrationTest", zhName: "UMD 集成测试", icon: "fas fa-vial", description: "验证 UMD 加载、事件透传、主题切换与状态展示的示例组件。" },
   ],
 };
 

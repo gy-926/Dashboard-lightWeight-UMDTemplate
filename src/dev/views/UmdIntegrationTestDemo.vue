@@ -1,8 +1,8 @@
 <template>
-  <div class="p-8 bg-gray-100 min-h-screen">
-    <div class="max-w-4xl mx-auto">
+  <div :class="{ dark: currentTheme === 'dark' }">
+    <div class="min-h-screen bg-slate-50 p-4 dark:bg-slate-950 md:p-6">
       <UmdIntegrationTest
-        :theme="currentTheme" 
+        :theme="currentTheme"
         @toggle-theme="toggleTheme"
       />
     </div>
@@ -16,7 +16,7 @@ import { UmdIntegrationTest } from '@/build'
 
 const currentTheme = ref<'light' | 'dark'>('light')
 
-const toggleTheme = () => {
+const toggleTheme = (): void => {
   currentTheme.value = currentTheme.value === 'light' ? 'dark' : 'light'
 }
 </script>
