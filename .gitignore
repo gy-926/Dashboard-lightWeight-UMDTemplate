@@ -32,7 +32,6 @@ coverage/
 build/Release
 
 # Dependency directories
-node_modules/
 jspm_packages/
 
 # Optional npm cache directory
@@ -47,8 +46,10 @@ jspm_packages/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variables file
+# dotenv environment variables files (keep example templates)
 .env
+.env.*
+!.env.*.example
 
 # IDE
 .idea/
@@ -57,4 +58,4 @@ jspm_packages/
 
 # OS
 .DS_Store
-Thumbs.db 
+Thumbs.db

@@ -18,9 +18,7 @@ Vue、ECharts 和 Kivii Bridge 由主项目提供，不打进 UMD。CSS 注入�
 project.config.js            项目身份、产物名和样式隔离名
 src/build.ts                 UMD 入口、组件注册和 manifest
 src/build/components/        对外交付的组件
-src/build/composables/       可复用业务逻辑
 src/build/types/             公共类型
-src/build/utils/             无状态工具函数
 src/dev/                     本地预览，不进入 UMD
 scripts/validate-umd.mjs     构建产物自动验证
 umd-test.html                独立加载测试页
@@ -32,6 +30,7 @@ umd-test.html                独立加载测试页
 
 ```bash
 pnpm install
+pnpm build
 pnpm dev
 ```
 
@@ -110,7 +109,7 @@ defineExpose({ manifest })
 
 - 使用 Vue 3、TypeScript 和 `<script setup>`；
 - 为 Props、Emits、公开方法和业务数据定义类型；
-- 同时提供亮色和 `dark:` 样式；
+- 同时提供亮色和 `dark:` 样式；深色状态由宿主在 wrapper 的祖先节点添加 `.dark` 控制；
 - 提供 hover、focus-visible、disabled、loading、空数据和错误状态；
 - 业务组件通过 `defineExpose` 暴露 `manifest`；
 - 默认使用 Tailwind，仅在无法表达时使用 `<style scoped>`。
@@ -120,7 +119,7 @@ defineExpose({ manifest })
 1. 从 `src/build/components/index.ts` 导出原始组件；
 2. 在 `src/build.ts` 中通过 `withWrapper()` 包装并加入 `components`；
 3. 更新 `manifest.componentsMap` 和 `componentsDetailed`；
-4. 在 `src/dev` 中通过 `@/build` 的正式导出预览；
+4. 运行 `pnpm build`，再通过本地预览加载正式 UMD 产物；
 5. 为关键 Props、Events 和 manifest 扩展 `scripts/validate-umd.mjs`。
 
 禁止从 UMD 正式入口导出未包装的业务组件，也禁止在预览页直接引用裸 `.vue` 文件。
@@ -132,12 +131,24 @@ defineExpose({ manifest })
 ```ts
 import { kivii } from '@kivii.com/bridge'
 
-const response = await kivii.request.send({
-  url: '/api/orders',
+interface Order {
+  id: string
+  name: string
+}
+
+const response = await kivii.request.send<{ items: Order[] }>({
+  url: '/Restful/orders',
   method: 'GET',
 })
+
+if (!Array.isArray(response.items)) {
+  throw new Error('订单列表响应格式不正确')
+}
+
+const orders = response.items
 ```
 
+- 有数据请求时再创建 `src/build/composables/` 放置请求逻辑；组件负责 loading、空数据和错误状态；
 - 禁止使用 `fetch`、`axios`、硬编码服务地址或密钥；
 - 请求参数和业务数据必须有类型，并在边界校验响应结构；
 - 图表统一使用 ECharts，尺寸变化时 `resize()`，卸载时 `dispose()`；
@@ -145,6 +156,24 @@ const response = await kivii.request.send({
 - Props 有合理默认值，且不修改传入对象；
 - Events 只传必要数据，Slots 优先使用稳定的具名区域；
 - 宿主 Ref 指向 wrapper，可调用 `getManifest()` 和 `getComponentInstance()`。
+
+### 本地开发代理
+
+复制 `.env.development.example` 为 `.env.development`，统一设置联调地址：
+
+```dotenv
+VITE_API_PROXY_TARGET=https://datav.kivii.org
+```
+
+`pnpm dev` 会将 `/auth` 和 `/Restful` 转发至该地址；未配置时不注册代理。
+
+- 按需在 `server.proxy` 增加路径前缀；代理仅本地生效，正式环境由宿主 Bridge 处理。
+
+### 弹窗与提示
+
+- 禁止 `alert()`、`confirm()`、`prompt()`；普通反馈使用 Toast，确认操作使用组件内弹窗；
+- 弹窗须有取消、确认和关闭入口；危险操作确认时显示 loading、禁重复提交；
+- 支持 Esc、遮罩关闭（危险操作可禁用并说明），且必须渲染在 UMD wrapper 内。
 
 ## 5. UI 和样式限制
 
@@ -170,11 +199,14 @@ var(--color-primary-bg)
 | 次文字 | `text-slate-600` | `dark:text-slate-300` |
 | 边框 | `border-slate-200` | `dark:border-slate-700` |
 
+Tailwind 使用 `darkMode: 'class'`，`dark:` 样式来自 UMD 内已生成的 Tailwind CSS，而是否生效由宿主的 `.dark` 状态决定。组件不得修改 `document.documentElement` 或 `body`；如组件对外提供 `theme` Props，只能将状态应用在自身根节点。
+
 成功用 `emerald`、警告用 `amber`、错误用 `red`、信息用 `blue`，只用于对应状态。禁止自创无意义颜色、混用多套灰色、普通卡片使用高饱和渐变，或仅靠颜色表达状态。
 
 ### 尺寸和视觉层级
 
 - 间距优先使用 `1`、`2`、`3`、`4`、`6`、`8`；
+- 页面最外层容器使用 `m-6`，保持 `24px` 外边距，并使用 `rounded-2xl`（`1rem`）圆角；
 - 卡片使用 `p-4` 或 `p-6`、`rounded-lg`、无阴影或 `shadow-sm`；
 - 按钮和输入框使用 `h-9`/`h-10`、`rounded-md`；
 - 页面标题最多 `text-2xl font-semibold`，区块标题用 `text-base`/`text-lg`；
