@@ -7,7 +7,7 @@
   />
   <div
     v-else
-    class="p-6 text-sm text-slate-600"
+    class="preview-status"
   >
     {{ errorMessage || '正在加载本地 UMD 构建产物…' }}
   </div>

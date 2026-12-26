@@ -206,7 +206,10 @@ Tailwind 使用 `darkMode: 'class'`，`dark:` 样式来自 UMD 内已生成的 T
 ### 尺寸和视觉层级
 
 - 间距优先使用 `1`、`2`、`3`、`4`、`6`、`8`；
-- 页面最外层容器使用 `m-6`，保持 `24px` 外边距，并使用 `rounded-2xl`（`1rem`）圆角；
+- 页面标题、工具栏和最外层卡片距可用区域左右边缘各 `20px`，宽屏随可用区域铺开，避免用 `max-w-4xl mx-auto` 等样式把整页限制在居中窄列。
+- 横向边距只设一层。UMD 页面最外层默认使用 `mx-[var(--umd-page-gutter,20px)]`，等效于 `margin-inline: var(--umd-page-gutter, 20px)`。直接嵌入无内边距的宿主时保留默认值。开发预览、独立 HTML 和隔离 wrapper 都不再为组件添加横向留白。
+- 若宿主已提供左右各 `20px` 的留白，在该宿主内容容器上设置 `--umd-page-gutter: 0px`，由组件继承。若已有部分间距，只补足差额，例如宿主左右各有 `12px` 时设为 `8px`。
+- 页面外层保留 `rounded-2xl`（`1rem`）圆角。上下间距独立设置，例如使用 `my-6` 和 `py-4 md:py-6`。卡片内部留白与页面外边距分别处理。
 - 卡片使用 `p-4` 或 `p-6`、`rounded-lg`、无阴影或 `shadow-sm`；
 - 按钮和输入框使用 `h-9`/`h-10`、`rounded-md`；
 - 页面标题最多 `text-2xl font-semibold`，区块标题用 `text-base`/`text-lg`；
@@ -281,6 +284,7 @@ pnpm build
 
 - [ ] 构建输出包含 `✓ UMD validated`；
 - [ ] 亮色、暗色、360px 窄屏、长文本和空值正常；
+- [ ] 在开发预览和独立 HTML 的宽屏、窄屏下，标题与首末卡片外缘距可用区左右各 `20px`，页面无横向滚动。
 - [ ] hover、focus-visible、disabled、loading、空数据和错误状态清楚；
 - [ ] 按钮有 `type="button"`，图标按钮有 `aria-label`；
 - [ ] 没有全局 CSS、随意颜色、任意值堆砌或无意义动效；

@@ -25,3 +25,9 @@ body {
   min-height: 100vh;
   background: #f8fafc;
 }
+
+.preview-status {
+  padding: 1.5rem 20px;
+  color: #475569;
+  font-size: 0.875rem;
+}

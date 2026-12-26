@@ -1,7 +1,7 @@
 <template>
   <div :class="{ dark: isDark }">
-    <main class="m-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 md:p-6">
-      <div class="mx-auto max-w-4xl space-y-6">
+    <main class="mx-[var(--umd-page-gutter,20px)] my-6 min-w-0 rounded-2xl bg-slate-50 py-4 text-slate-900 dark:bg-slate-950 dark:text-slate-100 md:py-6">
+      <div class="min-w-0 space-y-6">
         <header class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div class="min-w-0">
             <p class="inline-flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-300">
@@ -9,7 +9,7 @@
               UMD 集成示例 · 组件已就绪
             </p>
             <h1 class="mt-2 text-2xl font-semibold">组件加载与主题切换</h1>
-            <p class="mt-2 max-w-2xl text-sm text-slate-600 dark:text-slate-300">
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
               从加载到交互，直观检查一个业务组件接入宿主后的关键环节。切换主题和状态，观察页面如何响应。
             </p>
           </div>
